@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utopia Age 115 EOWCF Planner</title>
+  <meta name="description" content="Utopia Age 115 end-of-war ceasefire pump timeline planner using in-game dates.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container hero">
+      <p class="eyebrow">Utopia Age 115</p>
+      <h1>EOWCF Pump Timeline Planner</h1>
+      <p class="lede">
+        Enter the in-game date when ceasefire ends, the number of ticks the draft calculator says it will take
+        to hit your target, and the training/build times shown in-game. The planner calculates when to start drafting
+        so target draft is reached exactly when the ready-by-CF training order needs to be placed.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Planner Inputs</h2>
+
+      <div class="form-grid">
+        <label>
+          <span>CF ends — Year</span>
+          <input id="cfYear" type="number" step="1" value="5">
+        </label>
+
+        <label>
+          <span>CF ends — Month</span>
+          <select id="cfMonth">
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5" selected>June</option>
+            <option value="6">July</option>
+          </select>
+        </label>
+
+        <label>
+          <span>CF ends — Day</span>
+          <input id="cfDay" type="number" min="1" max="24" step="1" value="23">
+        </label>
+
+        <label>
+          <span>Timeline type</span>
+          <select id="timelineType">
+            <option value="haste">Haste only</option>
+            <option value="benediction">Benediction → Haste</option>
+          </select>
+        </label>
+
+        <label>
+          <span class="label-row">
+            <span>Ticks to draft target</span>
+            <span class="info-wrap">
+              <button class="info-button" type="button" aria-label="Draft calculator example">?</button>
+              <span class="info-popover">
+                <p>
+                  Use the number in parentheses in the in-game draft calculator row where your target draft percentage is reached.
+                  Example: if your target is 70% and the 70% row shows “(13)”, enter 13.
+                </p>
+                <img src="assets/draft-calculator-example.png" alt="In-game draft calculator example showing draft percentage rows and days from now">
+              </span>
+            </span>
+          </span>
+          <input id="draftDurationTicks" type="number" min="1" step="1" value="13">
+        </label>
+
+        <label>
+          <span>Training time shown in-game</span>
+          <input id="trainingTicks" type="number" min="1" step="1" value="14">
+        </label>
+
+        <label>
+          <span>Build time shown in-game</span>
+          <input id="buildTicks" type="number" min="1" step="1" value="9">
+        </label>
+      </div>
+
+      <details class="advanced">
+        <summary>Advanced timeline offsets</summary>
+
+        <div class="form-grid advanced-grid">
+          <label>
+            <span>Haste-only ritual start</span>
+            <input id="hasteOnlyStartTicks" type="number" min="1" step="1" value="38">
+          </label>
+
+          <label>
+            <span>Default Stables build start</span>
+            <input id="defaultStablesStartTicks" type="number" min="1" step="1" value="38">
+          </label>
+
+          <label>
+            <span>Armouries build start</span>
+            <input id="armouriesStartTicks" type="number" min="1" step="1" value="24">
+          </label>
+
+          <label>
+            <span>Classic final train start</span>
+            <input id="classicFinalTrainTicks" type="number" min="1" step="1" value="9">
+          </label>
+
+          <label>
+            <span>Benediction ritual start</span>
+            <input id="benedictionStartTicks" type="number" min="1" step="1" value="84">
+          </label>
+
+          <label>
+            <span>Benediction plan Haste switch</span>
+            <input id="benedictionHasteSwitchTicks" type="number" min="1" step="1" value="24">
+          </label>
+        </div>
+      </details>
+
+      <div class="button-row">
+        <button id="generateBtn" type="button">Generate timeline</button>
+        <button id="copyTextBtn" type="button" class="secondary">Copy timeline</button>
+        <button id="copyCsvBtn" type="button" class="secondary">Copy CSV</button>
+      </div>
+
+      <p class="help-text">
+        Draft target date is calculated as CF end minus training time. Start drafting is calculated as draft target date minus ticks to draft target.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Generated Timeline</h2>
+          <p id="timelineStatus" class="muted">Enter the CF end date and generate the timeline.</p>
+        </div>
+        <div id="warningBox" class="warning" hidden></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="timelineTable">
+          <thead>
+            <tr>
+              <th>Timing</th>
+              <th>Utopia Date</th>
+              <th>Action</th>
+              <th>ETA / Notes</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>Royal Commands Draft</h2>
+          <p class="muted">Plain-text orders sized for the Throne Room Royal Commands box.</p>
+        </div>
+        <button id="copyRoyalBtn" type="button" class="secondary compact-button">Copy Royal Commands</button>
+      </div>
+
+      <textarea id="royalCommandsOutput" class="orders-box" readonly></textarea>
+
+      <p class="help-text">
+        This is intentionally shorter than the full timeline. Use it as the default version for kingdom-wide orders.
+      </p>
+    </section>
+
+    <section class="panel notes">
+      <h2>Age 115 assumptions</h2>
+      <ul>
+        <li>The entered training time is used directly. The site does not calculate Inspire Army, Haste, race, science, or other training modifiers.</li>
+        <li>The entered build time is used directly. The site does not separately calculate Builder’s Boon, Haste, race, science, or building modifiers.</li>
+        <li>The draft-target date is calculated as CF end minus the entered training time.</li>
+        <li>The start-drafting date is calculated as draft-target date minus the entered ticks to draft target.</li>
+        <li>Benediction is treated as the economy/draft-cost ritual before the final Haste phase.</li>
+        <li>Haste is treated as the final training/construction-speed ritual.</li>
+        <li>Only one ritual is modeled as active at a time. In the Benediction plan, Haste replaces Benediction at the switch point.</li>
+        <li>The “classic final train” row keeps the old -9 tick timing and shows when those troops actually complete.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Static GitHub Pages site. No account data, cookies, or server storage.
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
